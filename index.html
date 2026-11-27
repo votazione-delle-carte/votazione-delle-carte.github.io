@@ -657,6 +657,7 @@ main{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:8px max(
 .chips .chip{white-space:nowrap;overflow-wrap:normal}
 .chips .chip small{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .who{margin:14px 0 0;font-size:13px;color:#ffffffa0;text-align:center}.lnk{background:none;border:0;color:#ffe9a8;font:inherit;text-decoration:underline;padding:6px;cursor:pointer}
+.ogh{margin:14px 4px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#ffe9a8;text-transform:uppercase}
 </style>
 </head>
 <body data-th="intro">
@@ -918,8 +919,11 @@ function vToty(){
  ${S.f?`<div class="pitch" id="pitch"><svg viewBox="0 0 68 96" preserveAspectRatio="none" fill="none" stroke="#d9ae52" stroke-opacity=".55" stroke-width=".4"><rect x="3" y="3" width="62" height="90" rx="1"/><line x1="3" y1="48" x2="65" y2="48"/><circle cx="34" cy="48" r="8"/><rect x="18" y="3" width="32" height="13"/><rect x="18" y="80" width="32" height="13"/><rect x="27" y="3" width="14" height="5"/><rect x="27" y="88" width="14" height="5"/></svg>
  ${slotsFor(S.f).map((p,j)=>{const v=S.t[p.k][p.i];return`<button class="slot ${v?"":"empty"} ${lastSlot===p.k+":"+p.i?"new":""}" style="left:${p.x}%;top:${p.y}%;animation-delay:${j*.05}s" data-slot="${p.k}:${p.i}" aria-label="${R[p.k].l}${v?": "+esc(v):", vuoto"}"><span class="hx"><i>${v?esc(ini(v)):"+"}</i></span><span class="lb">${v?esc(split(v)[0]):R[p.k].l}</span></button>`}).join("")}</div>`:`<p class="alert">Scegli un modulo per vedere il campo.</p>`}</section>`;
  navBar(totyDone(),"Riepilogo")}
-function openSlot(k,i){const used=S.t[k].filter((v,j)=>v&&j!==i),curv=S.t[k][i];
- sheetin.innerHTML=`<h3>Scegli il ${R[k].l.toLowerCase()}</h3>${R[k].ps.map(n=>{const[a,b]=split(n),u=used.includes(n);return`<button class="opt ${curv===n?"cur":""}" data-opt="${esc(n)}" ${u?"disabled":""}><span>${esc(a)} ${b?`<small>${esc(b)}</small>`:""}</span><small>${u?"già in squadra":curv===n?"selezionato":""}</small></button>`}).join("")}
+const ELIG={por:["por"],dif:["dif","cen"],cen:["cen","dif","att"],att:["att","cen"]};
+const ROLE_OF={};for(const k of ROLES)for(const n of R[k].ps)if(!ROLE_OF[n])ROLE_OF[n]=k;
+const elig=k=>ELIG[k].flatMap(r=>R[r].ps);
+function openSlot(k,i){const used=ROLES.flatMap(r=>S.t[r].filter((v,j)=>v&&!(r===k&&j===i))),curv=S.t[k][i];
+ sheetin.innerHTML=`<h3>Scegli il ${R[k].l.toLowerCase()}</h3>${ELIG[k].map((r,gi)=>(gi?`<p class="ogh">Anche ${R[r].pl.toLowerCase()}</p>`:"")+R[r].ps.map(n=>{const[a,b]=split(n),u=used.includes(n);return`<button class="opt ${curv===n?"cur":""}" data-opt="${esc(n)}" ${u?"disabled":""}><span>${esc(a)} ${b?`<small>${esc(b)}</small>`:""}</span><small>${u?"già in squadra":curv===n?"selezionato":""}</small></button>`}).join("")).join("")}
  ${curv?`<button class="opt rm" data-opt="">Togli da questa posizione</button>`:""}<button class="opt" data-a="close" style="justify-content:center">Annulla</button>`;
  sheet.dataset.slot=k+":"+i;sheet.classList.add("on");sheetin.querySelector(".opt:not([disabled])")?.focus()}
 function closeSheet(){sheet.classList.remove("on")}
@@ -948,7 +952,7 @@ let votes=[],statsSub=null,statsState="loading",demo=false;
 function clean(d){if(!d||typeof d!=="object")return null;const o={p:{},po:null,f:null,t:{}};
  for(const k of ROLES){const v=d.p&&d.p[k];o.p[k]=R[k].ps.includes(v)?v:null}
  o.po=ALL.includes(d.po)?d.po:null;o.f=FK.includes(d.f)?d.f:null;
- for(const k of ROLES){const a=Array.isArray(d.t&&d.t[k])?d.t[k]:[];o.t[k]=[...new Set(a.filter(v=>R[k].ps.includes(v)))]}return o}
+ const seen=new Set();for(const k of ROLES){const a=Array.isArray(d.t&&d.t[k])?d.t[k]:[];o.t[k]=a.filter(v=>elig(k).includes(v)&&!seen.has(v)&&seen.add(v))}return o}
 function demoVotes(){const r=rng(42),pk=a=>a[Math.floor(r()*r()*a.length)],out=[];
  for(let i=0;i<19;i++){const f=FK[Math.floor(r()*r()*4)],t={};for(const k of ROLES){const pool=[...R[k].ps];t[k]=[];for(let j=0;j<FORMS[f][k];j++){const v=pk(pool);t[k].push(v);pool.splice(pool.indexOf(v),1)}}
   out.push({p:{por:pk(R.por.ps),dif:pk(R.dif.ps),cen:pk(R.cen.ps),att:pk(R.att.ps)},po:pk(ALL),f,t})}return out}
@@ -963,10 +967,14 @@ function vStats(){if(!isOwner){main.innerHTML=`<p class="alert">Questa pagina è
  /* squadra finale: portiere più votato + i 6 di movimento più votati (almeno 1 per reparto), modulo libero */
  const tt={};for(const k of ROLES)tt[k]=tally(L,v=>v.t[k]);
  const team={por:tt.por.slice(0,1),dif:[],cen:[],att:[]};let pool=[];
- for(const k of ["dif","cen","att"]){if(tt[k].length){team[k].push(tt[k][0]);pool.push(...tt[k].slice(1).map(e=>({k,e})))}}
+ const usedN=new Set(team.por.map(e=>e[0]));
+ /* un giocatore può essere votato in più reparti: entra una sola volta, nel reparto dove ha più voti */
+ for(const k of ["dif","cen","att"].filter(k=>tt[k].length).sort((a,b)=>tt[b][0][1]-tt[a][0][1])){const e=tt[k].find(e=>!usedN.has(e[0]));if(e){team[k].push(e);usedN.add(e[0])}}
+ for(const k of ["dif","cen","att"])pool.push(...tt[k].map(e=>({k,e})));
  pool.sort((a,b)=>b.e[1]-a.e[1]||a.e[0].localeCompare(b.e[0]));
- const need=6-["dif","cen","att"].reduce((n,k)=>n+team[k].length,0),take=pool.slice(0,need);take.forEach(x=>team[x.k].push(x.e));
- const cut=pool[need],edge=take.length&&cut&&cut.e[1]===take[take.length-1].e[1]?pool.filter(x=>x.e[1]===cut.e[1]).map(x=>x.e[0]):[];
+ const need=6-["dif","cen","att"].reduce((n,k)=>n+team[k].length,0),take=[];
+ for(const x of pool){if(take.length>=need)break;if(usedN.has(x.e[0]))continue;take.push(x);usedN.add(x.e[0])}take.forEach(x=>team[x.k].push(x.e));
+ const rest=pool.filter(x=>!usedN.has(x.e[0])),cut=rest[0],edge=take.length&&cut&&cut.e[1]===take[take.length-1].e[1]?[...new Set([...take,...rest].filter(x=>x.e[1]===cut.e[1]).map(x=>x.e[0]))]:[];
  for(const k of ROLES)team[k].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
  const tf={por:1,dif:team.dif.length,cen:team.cen.length,att:team.att.length};
  const bestF=N?`${tf.dif}-${tf.cen}-${tf.att}`:"—";
