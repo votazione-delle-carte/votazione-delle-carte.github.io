@@ -708,6 +708,14 @@ main{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:8px max(
 @keyframes gcin{from{opacity:0;transform:translateX(26px) scale(.85) rotate(4deg)}}
 .chip .av{object-position:50% 50%}
 @media(prefers-reduced-motion:reduce){.gstage .gcard.in{animation:none}}
+
+/* LA GASIAMO: niente 3D e niente filtri sul testo ritagliato (Safari lo disegnava male) */
+.lt .gas{transform:translate(-50%,0);filter:drop-shadow(0 0 10px #ff4fc399) drop-shadow(0 0 22px #ffd35a66)}
+.lt .gas b{filter:none;animation:none}
+.lt.gone .gas{animation:gasreveal2 1.2s .3s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes gasreveal2{0%{opacity:0;transform:translate(-50%,10px) scale(.35)}55%{opacity:1;transform:translate(-50%,-4px) scale(1.16)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.lt.pic .gas{top:64%}
+.osub{margin:-6px 0 6px;font-size:13px;color:#ffffff99}
 </style>
 </head>
 <body data-th="intro">
@@ -952,7 +960,7 @@ function setLetter(n){const lt=$("#lt");if(!lt)return;const ip=$("#ltp");if(ip){
 const pickHTML=n=>n?`<small>IL TUO PALLONE D'ORO</small><span class="gt">${ltr(n)}</span>`:"<small>TOCCA UN NOME</small>";
 function vGold(){const sel=S.po;
  main.innerHTML=`<section class="scr"><div class="ghead"><h2 class="gt">${ltr("PALLONE D'ORO")}</h2><div class="yr gt">${ltr("2026",600)}</div><p>Il premio più importante: scegli il miglior giocatore dell'anno.</p></div>
- <div class="gstage ${sel&&CARDS[sel]?"duo":""}" id="gstage"><div class="ballwrap"><div class="rays"></div>${ballSVG("g")}</div><img class="gcard" id="gcard" alt="" ${sel&&CARDS[sel]?`src="cards/${CARDS[sel]}.webp"`:""}></div>
+ <div class="ballwrap"><div class="rays"></div>${ballSVG("g")}</div>
  <div class="pick" id="gpick">${pickHTML(sel)}</div>
  ${ROLES.map(k=>`<div class="grp">${R[k].pl.toUpperCase()}</div><div class="chips">${R[k].ps.map(n=>{const[a,b]=split(n);return`<button class="chip ${sel===n?"sel":""}" style="--c:${ALL.indexOf(n)}" data-gold="${esc(n)}" aria-pressed="${sel===n}">${face(n)}${esc(a)}${b?`<small>${esc(b)}</small>`:""}</button>`}).join("")}</div>`).join("")}</section>`;
  navBar(!!sel)}
@@ -975,7 +983,7 @@ const ELIG={por:["por"],dif:["dif","cen"],cen:["cen","dif","att"],att:["att","ce
 const ROLE_OF={};for(const k of ROLES)for(const n of R[k].ps)if(!ROLE_OF[n])ROLE_OF[n]=k;
 const elig=k=>ELIG[k].flatMap(r=>R[r].ps);
 function openSlot(k,i){const used=ROLES.flatMap(r=>S.t[r].filter((v,j)=>v&&!(r===k&&j===i))),curv=S.t[k][i];
- sheetin.innerHTML=`<h3>Scegli il ${R[k].l.toLowerCase()}</h3>${ELIG[k].map((r,gi)=>(gi?`<p class="ogh">Anche ${R[r].pl.toLowerCase()}</p>`:"")+R[r].ps.map(n=>{const[a,b]=split(n),u=used.includes(n);return`<button class="opt ${curv===n?"cur":""}" data-opt="${esc(n)}" ${u?"disabled":""}><span class="on">${face(n,"sm")}${esc(a)} ${b?`<small>${esc(b)}</small>`:""}</span><small>${u?"già in squadra":curv===n?"selezionato":""}</small></button>`}).join("")).join("")}
+ sheetin.innerHTML=`<h3>Scegli il giocatore</h3><p class="osub">Posizione: ${R[k].l.toLowerCase()}</p>${ELIG[k].map((r,gi)=>`<p class="ogh">${R[r].pl}</p>`+R[r].ps.map(n=>{const[a,b]=split(n),u=used.includes(n);return`<button class="opt ${curv===n?"cur":""}" data-opt="${esc(n)}" ${u?"disabled":""}><span class="on">${face(n,"sm")}${esc(a)} ${b?`<small>${esc(b)}</small>`:""}</span><small>${u?"già in squadra":curv===n?"selezionato":""}</small></button>`}).join("")).join("")}
  ${curv?`<button class="opt rm" data-opt="">Togli da questa posizione</button>`:""}<button class="opt" data-a="close" style="justify-content:center">Annulla</button>`;
  sheet.dataset.slot=k+":"+i;sheet.classList.add("on");sheetin.querySelector(".opt:not([disabled])")?.focus()}
 function closeSheet(){sheet.classList.remove("on")}
@@ -1058,7 +1066,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
  if(t.dataset.pick!==undefined){const k=cur.slice(2);S.p[k]=t.dataset.pick;saveDraft();
   document.querySelectorAll("[data-pick]").forEach(b=>{const on=b===t;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});setLetter(t.dataset.pick);navBar(true,"Chiudi la busta");return}
  if(t.dataset.gold!==undefined){S.po=t.dataset.gold;saveDraft();document.querySelectorAll(".chip").forEach(b=>{const on=b===t;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});
-  $("#gpick").innerHTML=pickHTML(S.po);{const st=$("#gstage"),gc=$("#gcard"),has=!!CARDS[S.po];if(has)gc.src="cards/"+CARDS[S.po]+".webp";st.classList.toggle("duo",has);gc.classList.remove("in");void gc.offsetWidth;gc.classList.add("in")}const b=$("#ballg");b.classList.remove("pop");void b.getBBox();b.classList.add("pop");navBar(true);return}
+  $("#gpick").innerHTML=pickHTML(S.po);const b=$("#ballg");b.classList.remove("pop");void b.getBBox();b.classList.add("pop");navBar(true);return}
  if(t.dataset.form){setForm(t.dataset.form);return vToty()}
  if(t.dataset.slot){const[k,i]=t.dataset.slot.split(":");return openSlot(k,+i)}
  if(t.dataset.opt!==undefined){const[k,i]=sheet.dataset.slot.split(":");S.t[k][+i]=t.dataset.opt||null;lastSlot=t.dataset.opt?k+":"+i:"";saveDraft();closeSheet();vToty();lastSlot="";return}
