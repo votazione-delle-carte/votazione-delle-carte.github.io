@@ -678,6 +678,23 @@ main{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:8px max(
 .lt.pic .nmw{top:27%}
 .lt.pic .ecd{isolation:isolate}
 .lt.pic .nmw{top:5px;padding:3px 8px 8px;background:linear-gradient(180deg,#07103ef2 60%,#07103e00)}.lt.pic .ecp{object-position:50% 26%}
+
+/* ---- v2: volti interi ---- */
+.chip .av{width:50px;height:50px;border-radius:14px;object-position:50% 35%}
+.chip .av.ph{border-radius:14px;font-size:14px}
+.opt .av.sm{width:42px;height:42px;border-radius:11px}
+.opt .av.ph.sm{font-size:12px}
+.slot .hx i img{object-position:50% 30%}
+/* lettera: la carta intera esce dalla busta */
+.lt.pic{margin-top:92px}
+.lt.pic .ecd{background:none;box-shadow:none}.lt.pic .ecd::before,.lt.pic .ecd::after{display:none}
+.lt.pic .ecp{left:50%;top:auto;bottom:-2%;width:64%;height:auto;aspect-ratio:300/430;object-fit:contain;transform:translateX(-50%);border-radius:0;filter:drop-shadow(0 6px 14px #000b);transition:transform .5s cubic-bezier(.4,0,.6,1),opacity .4s}
+.lt.pic .nmw,.lt.pic .esh{display:none}
+.lt.pic.swap .ecp{animation:cardup .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cardup{from{transform:translate(-50%,40%) scale(.9);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.lt.pic.closed .ecp{transform:translate(-50%,85%) scale(.9);opacity:0}
+.lt.pic .ecd,.lt.pic .env{overflow:visible}.lt.pic .ecp{bottom:14%}
+.lt::before{transform:translateZ(-60px)}@keyframes embg{0%,100%{transform:translateZ(-60px)}50%{transform:translateZ(-60px) scale(1.15);opacity:.45}}
 </style>
 </head>
 <body data-th="intro">
@@ -939,7 +956,7 @@ function vToty(){
  ${S.f?`<div class="pitch" id="pitch"><svg viewBox="0 0 68 96" preserveAspectRatio="none" fill="none" stroke="#d9ae52" stroke-opacity=".55" stroke-width=".4"><rect x="3" y="3" width="62" height="90" rx="1"/><line x1="3" y1="48" x2="65" y2="48"/><circle cx="34" cy="48" r="8"/><rect x="18" y="3" width="32" height="13"/><rect x="18" y="80" width="32" height="13"/><rect x="27" y="3" width="14" height="5"/><rect x="27" y="88" width="14" height="5"/></svg>
  ${slotsFor(S.f).map((p,j)=>{const v=S.t[p.k][p.i];return`<button class="slot ${v?"":"empty"} ${lastSlot===p.k+":"+p.i?"new":""}" style="left:${p.x}%;top:${p.y}%;animation-delay:${j*.05}s" data-slot="${p.k}:${p.i}" aria-label="${R[p.k].l}${v?": "+esc(v):", vuoto"}"><span class="hx"><i>${v?(CARDS[v]?`<img src="cards/${CARDS[v]}-f.webp" alt="">`:esc(ini(v))):"+"}</i></span><span class="lb">${v?esc(split(v)[0]):R[p.k].l}</span></button>`}).join("")}</div>`:`<p class="alert">Scegli un modulo per vedere il campo.</p>`}</section>`;
  navBar(totyDone(),"Riepilogo")}
-const CARDS={"Daniele":"daniele","Nicola":"nicola","Alessandro":"alessandro","Antonio":"antonio","Giovanni":"giovanni","Fusco":"fusco","Alfonso":"alfonso","Andrea":"andrea","Nunzio":"nunzio","Davide":"davide","Claudio":"claudio"};
+const CARDS={"Daniele":"daniele","Nicola":"nicola","Alessandro":"alessandro","Antonio":"antonio","Giovanni":"giovanni","Fusco":"fusco","Alfonso":"alfonso","Andrea":"andrea","Nunzio":"nunzio","Davide":"davide","Claudio":"claudio","Paolo":"paolo","Matteo":"matteo"};
 const face=(n,c="")=>CARDS[n]?`<img class="av ${c}" src="cards/${CARDS[n]}-f.webp" alt="" loading="lazy" decoding="async">`:`<span class="av ph ${c}" aria-hidden="true">${esc(ini(n))}</span>`;
 const ELIG={por:["por"],dif:["dif","cen"],cen:["cen","dif","att"],att:["att","cen"]};
 const ROLE_OF={};for(const k of ROLES)for(const n of R[k].ps)if(!ROLE_OF[n])ROLE_OF[n]=k;
