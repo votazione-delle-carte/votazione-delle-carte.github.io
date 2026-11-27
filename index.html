@@ -658,6 +658,26 @@ main{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:8px max(
 .chips .chip small{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .who{margin:14px 0 0;font-size:13px;color:#ffffffa0;text-align:center}.lnk{background:none;border:0;color:#ffe9a8;font:inherit;text-decoration:underline;padding:6px;cursor:pointer}
 .ogh{margin:14px 4px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#ffe9a8;text-transform:uppercase}
+
+/* ---- carte giocatori ---- */
+.chip .av{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;margin:0 auto 5px;border:1.5px solid #e9c46aaa;box-shadow:0 2px 8px #0008;background:#1b2fa0}
+.av.ph{display:grid;place-items:center;font:700 12px/1 Cinzel,serif;color:var(--gold3);background:linear-gradient(180deg,#1b2fa0,#07103e);border-radius:50%;opacity:.85}
+.chip.sel .av{border-color:#fff1b8;box-shadow:0 0 0 2px #ffd35a,0 0 14px #ffd35a}
+.opt .on{display:flex;align-items:center;gap:10px}.opt .av.sm{width:32px;height:32px;margin:0;border-radius:50%;object-fit:cover;flex:none;border:1px solid #e9c46a88}
+.opt .on small{margin-left:4px}
+.slot .hx i img{width:100%;height:100%;object-fit:cover;display:block}
+.lt .ecp{position:absolute;left:5px;top:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:cover;object-position:50% 16%;border-radius:4px;display:none;z-index:2;pointer-events:none}
+.lt.pic .ecp{display:block}
+.lt.pic .nmw{z-index:3;top:auto;bottom:5px;left:5px;right:5px;height:auto;padding:16px 8px 6px;background:linear-gradient(180deg,#0000,#07103ef0 55%);border-radius:0 0 4px 4px}
+.lt.pic .nmw b{color:#fff;text-shadow:0 2px 8px #000}.lt.pic .nmw small{color:#ffe9a8}
+.lt.pic .cdv,.lt.pic .cvn{display:none}
+.wcards{display:flex;gap:6px;margin:2px 0 8px}.wcards img{width:58px;height:auto;border-radius:6px;box-shadow:0 4px 12px #000a}.win.g .wcards img{width:84px}
+.lt.pic .nmw{top:42%;bottom:auto;padding:4px 8px 5px;background:linear-gradient(180deg,#07103e00,#07103ee8 30%,#07103ee8 70%,#07103e00)}
+.lt.pic .ecp{object-position:50% 12%}
+.lt.pic .esh{z-index:4}
+.lt.pic .nmw{top:27%}
+.lt.pic .ecd{isolation:isolate}
+.lt.pic .nmw{top:5px;padding:3px 8px 8px;background:linear-gradient(180deg,#07103ef2 60%,#07103e00)}.lt.pic .ecp{object-position:50% 26%}
 </style>
 </head>
 <body data-th="intro">
@@ -890,13 +910,13 @@ function vine(){let l="",i=0;const D="M0 0C2 -3.2 6.5 -4 9.5 0C6.5 3.2 2 3.2 0 0
 const DIV='<svg viewBox="0 0 120 14" aria-hidden="true"><path class="dl" d="M2 7H46M74 7H118"/><path class="dm" d="M60 1.5L65.5 7L60 12.5L54.5 7Z"/><path class="lf2" d="M50 7C47 3 42 3 39 5C42 9 47 10 50 7Z"/><path class="lf2" d="M70 7C73 3 78 3 81 5C78 9 73 10 70 7Z"/></svg>';
 function vRole(){ltState=0;ltT.forEach(clearTimeout);const k=cur.slice(2),r=R[k],sel=S.p[k],[sa,sb]=sel?split(sel):["",""];
  main.innerHTML=`<section class="scr"><div class="uhead">${trophyFor(k)}<div class="s1">MIGLIOR</div><div class="s2${r.l.length>10?" lng":""}">${ltr(r.l.toUpperCase(),200)}</div><div class="s3">DELLA STAGIONE 2026</div><div class="cnt">Premio ${ROLES.indexOf(k)+1} di 4 · scegli un nome, chiudi la busta e lanciala</div></div>
- <div class="lt ${sel?"has":""}" id="lt">${k==="att"?'<div class="gas" aria-hidden="true"><span>LA</span><b>GASIAMO</b></div>':""}<div class="env"><i class="ebk"></i><i class="efl"></i><span class="ecd"><span class="nmw"><b id="ltn" class="${sa.length>8?"lg":""}">${sel?esc(sa):"Scegli un nome"}</b><small id="lts">${sb?esc(sb):""}</small></span><i class="esh"></i><span class="cvn a">${vine()}</span><span class="cvn b">${vine()}</span><span class="cdv">${DIV}</span></span><i class="efr"></i><svg class="foil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,0 50,56 100,0"/><polyline class="t" points="0,100 36,63"/><polyline class="t" points="100,100 64,63"/></svg><span class="bot l">${sprig()}</span><span class="bot r">${sprig()}</span><i class="ecl"></i><i class="esl">★</i></div><div class="fing" aria-hidden="true">👆</div></div>
- <div class="chips names" id="names">${r.ps.map((n,i)=>{const[a,b]=split(n);return`<button class="chip ${sel===n?"sel":""}" style="--c:${i}" data-pick="${esc(n)}" aria-pressed="${sel===n}">${esc(a)}${b?`<small>${esc(b)}</small>`:""}</button>`}).join("")}</div></section>`;
+ <div class="lt ${sel?"has":""} ${sel&&CARDS[sel]?"pic":""}" id="lt">${k==="att"?'<div class="gas" aria-hidden="true"><span>LA</span><b>GASIAMO</b></div>':""}<div class="env"><i class="ebk"></i><i class="efl"></i><span class="ecd"><img class="ecp" id="ltp" alt="" ${sel&&CARDS[sel]?`src="cards/${CARDS[sel]}.webp"`:""}><span class="nmw"><b id="ltn" class="${sa.length>8?"lg":""}">${sel?esc(sa):"Scegli un nome"}</b><small id="lts">${sb?esc(sb):""}</small></span><i class="esh"></i><span class="cvn a">${vine()}</span><span class="cvn b">${vine()}</span><span class="cdv">${DIV}</span></span><i class="efr"></i><svg class="foil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,0 50,56 100,0"/><polyline class="t" points="0,100 36,63"/><polyline class="t" points="100,100 64,63"/></svg><span class="bot l">${sprig()}</span><span class="bot r">${sprig()}</span><i class="ecl"></i><i class="esl">★</i></div><div class="fing" aria-hidden="true">👆</div></div>
+ <div class="chips names" id="names">${r.ps.map((n,i)=>{const[a,b]=split(n);return`<button class="chip ${sel===n?"sel":""}" style="--c:${i}" data-pick="${esc(n)}" aria-pressed="${sel===n}">${face(n)}${esc(a)}${b?`<small>${esc(b)}</small>`:""}</button>`}).join("")}</div></section>`;
  navBar(!!sel,"Chiudi la busta");requestAnimationFrame(fitName)}
 addEventListener("pointermove",e=>{const lt=$("#lt");if(!lt||RM||lt.classList.contains("send"))return;const r=lt.getBoundingClientRect(),c=(v,m)=>Math.max(-m,Math.min(m,v));lt.style.setProperty("--ly",c((e.clientX-r.left-r.width/2)/innerWidth*40,16).toFixed(1)+"deg");lt.style.setProperty("--lx",c(-(e.clientY-r.top-r.height/2)/innerHeight*26,11).toFixed(1)+"deg")},{passive:true});
 function fitName(){const b=$("#ltn");if(!b)return;const w=b.parentElement;b.style.fontSize="";const mx=w.clientWidth-46;let fs=parseFloat(getComputedStyle(b).fontSize);while(b.offsetWidth>mx&&fs>13){fs-=1;b.style.fontSize=fs+"px"}}
 addEventListener("resize",fitName);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitName);
-function setLetter(n){const lt=$("#lt");if(!lt)return;const[a,b]=split(n),nb=$("#ltn");nb.textContent=a;nb.className=a.length>8?"lg":"";$("#lts").textContent=b||"";lt.classList.add("has");lt.classList.remove("swap");void lt.offsetWidth;lt.classList.add("swap");fitName()}
+function setLetter(n){const lt=$("#lt");if(!lt)return;const ip=$("#ltp");if(ip){if(CARDS[n])ip.src="cards/"+CARDS[n]+".webp";lt.classList.toggle("pic",!!CARDS[n])}const[a,b]=split(n),nb=$("#ltn");nb.textContent=a;nb.className=a.length>8?"lg":"";$("#lts").textContent=b||"";lt.classList.add("has");lt.classList.remove("swap");void lt.offsetWidth;lt.classList.add("swap");fitName()}
 
 /* ---------- ATTO 2 ---------- */
 const pickHTML=n=>n?`<small>IL TUO PALLONE D'ORO</small><span class="gt">${ltr(n)}</span>`:"<small>TOCCA UN NOME</small>";
@@ -904,7 +924,7 @@ function vGold(){const sel=S.po;
  main.innerHTML=`<section class="scr"><div class="ghead"><h2 class="gt">${ltr("PALLONE D'ORO")}</h2><div class="yr gt">${ltr("2026",600)}</div><p>Il premio più importante: scegli il miglior giocatore dell'anno.</p></div>
  <div class="ballwrap"><div class="rays"></div>${ballSVG("g")}</div>
  <div class="pick" id="gpick">${pickHTML(sel)}</div>
- ${ROLES.map(k=>`<div class="grp">${R[k].pl.toUpperCase()}</div><div class="chips">${R[k].ps.map(n=>{const[a,b]=split(n);return`<button class="chip ${sel===n?"sel":""}" style="--c:${ALL.indexOf(n)}" data-gold="${esc(n)}" aria-pressed="${sel===n}">${esc(a)}${b?`<small>${esc(b)}</small>`:""}</button>`}).join("")}</div>`).join("")}</section>`;
+ ${ROLES.map(k=>`<div class="grp">${R[k].pl.toUpperCase()}</div><div class="chips">${R[k].ps.map(n=>{const[a,b]=split(n);return`<button class="chip ${sel===n?"sel":""}" style="--c:${ALL.indexOf(n)}" data-gold="${esc(n)}" aria-pressed="${sel===n}">${face(n)}${esc(a)}${b?`<small>${esc(b)}</small>`:""}</button>`}).join("")}</div>`).join("")}</section>`;
  navBar(!!sel)}
 
 /* ---------- ATTO 3 ---------- */
@@ -914,16 +934,18 @@ function miniForm(f){const s=slotsFor(f);return`<svg viewBox="0 0 68 80"><rect x
 function setForm(f){S.f=f;const F=FORMS[f];for(const k of ROLES){const a=(S.t[k]||[]).slice(0,F[k]);while(a.length<F[k])a.push(null);S.t[k]=a}saveDraft()}
 const totyDone=()=>S.f&&ROLES.every(k=>S.t[k].length===FORMS[S.f][k]&&S.t[k].every(Boolean));
 function vToty(){
- main.innerHTML=`<section class="scr"><div class="thead"><h2 class="gt">${ltr("SQUADRA")} <span class="of"><span>${ltr("DELL'",400)}</span><span>${ltr("ANNO",550)}</span></span></h2><p>Componi il tuo miglior 7: scegli il modulo, poi tocca ogni posizione. Ogni giocatore va solo nel suo ruolo.</p></div>
+ main.innerHTML=`<section class="scr"><div class="thead"><h2 class="gt">${ltr("SQUADRA")} <span class="of"><span>${ltr("DELL'",400)}</span><span>${ltr("ANNO",550)}</span></span></h2><p>Componi il tuo miglior 7: scegli il modulo, poi tocca ogni posizione. I centrocampisti possono giocare in ogni reparto; difensori e attaccanti anche a centrocampo.</p></div>
  <div class="forms">${FK.map(f=>`<button class="fm ${S.f===f?"sel":""}" data-form="${f}" aria-pressed="${S.f===f}">${miniForm(f)}<b>${f}</b></button>`).join("")}</div>
  ${S.f?`<div class="pitch" id="pitch"><svg viewBox="0 0 68 96" preserveAspectRatio="none" fill="none" stroke="#d9ae52" stroke-opacity=".55" stroke-width=".4"><rect x="3" y="3" width="62" height="90" rx="1"/><line x1="3" y1="48" x2="65" y2="48"/><circle cx="34" cy="48" r="8"/><rect x="18" y="3" width="32" height="13"/><rect x="18" y="80" width="32" height="13"/><rect x="27" y="3" width="14" height="5"/><rect x="27" y="88" width="14" height="5"/></svg>
- ${slotsFor(S.f).map((p,j)=>{const v=S.t[p.k][p.i];return`<button class="slot ${v?"":"empty"} ${lastSlot===p.k+":"+p.i?"new":""}" style="left:${p.x}%;top:${p.y}%;animation-delay:${j*.05}s" data-slot="${p.k}:${p.i}" aria-label="${R[p.k].l}${v?": "+esc(v):", vuoto"}"><span class="hx"><i>${v?esc(ini(v)):"+"}</i></span><span class="lb">${v?esc(split(v)[0]):R[p.k].l}</span></button>`}).join("")}</div>`:`<p class="alert">Scegli un modulo per vedere il campo.</p>`}</section>`;
+ ${slotsFor(S.f).map((p,j)=>{const v=S.t[p.k][p.i];return`<button class="slot ${v?"":"empty"} ${lastSlot===p.k+":"+p.i?"new":""}" style="left:${p.x}%;top:${p.y}%;animation-delay:${j*.05}s" data-slot="${p.k}:${p.i}" aria-label="${R[p.k].l}${v?": "+esc(v):", vuoto"}"><span class="hx"><i>${v?(CARDS[v]?`<img src="cards/${CARDS[v]}-f.webp" alt="">`:esc(ini(v))):"+"}</i></span><span class="lb">${v?esc(split(v)[0]):R[p.k].l}</span></button>`}).join("")}</div>`:`<p class="alert">Scegli un modulo per vedere il campo.</p>`}</section>`;
  navBar(totyDone(),"Riepilogo")}
+const CARDS={"Daniele":"daniele","Nicola":"nicola","Alessandro":"alessandro","Antonio":"antonio","Giovanni":"giovanni","Fusco":"fusco","Alfonso":"alfonso","Andrea":"andrea","Nunzio":"nunzio","Davide":"davide","Claudio":"claudio"};
+const face=(n,c="")=>CARDS[n]?`<img class="av ${c}" src="cards/${CARDS[n]}-f.webp" alt="" loading="lazy" decoding="async">`:`<span class="av ph ${c}" aria-hidden="true">${esc(ini(n))}</span>`;
 const ELIG={por:["por"],dif:["dif","cen"],cen:["cen","dif","att"],att:["att","cen"]};
 const ROLE_OF={};for(const k of ROLES)for(const n of R[k].ps)if(!ROLE_OF[n])ROLE_OF[n]=k;
 const elig=k=>ELIG[k].flatMap(r=>R[r].ps);
 function openSlot(k,i){const used=ROLES.flatMap(r=>S.t[r].filter((v,j)=>v&&!(r===k&&j===i))),curv=S.t[k][i];
- sheetin.innerHTML=`<h3>Scegli il ${R[k].l.toLowerCase()}</h3>${ELIG[k].map((r,gi)=>(gi?`<p class="ogh">Anche ${R[r].pl.toLowerCase()}</p>`:"")+R[r].ps.map(n=>{const[a,b]=split(n),u=used.includes(n);return`<button class="opt ${curv===n?"cur":""}" data-opt="${esc(n)}" ${u?"disabled":""}><span>${esc(a)} ${b?`<small>${esc(b)}</small>`:""}</span><small>${u?"già in squadra":curv===n?"selezionato":""}</small></button>`}).join("")).join("")}
+ sheetin.innerHTML=`<h3>Scegli il ${R[k].l.toLowerCase()}</h3>${ELIG[k].map((r,gi)=>(gi?`<p class="ogh">Anche ${R[r].pl.toLowerCase()}</p>`:"")+R[r].ps.map(n=>{const[a,b]=split(n),u=used.includes(n);return`<button class="opt ${curv===n?"cur":""}" data-opt="${esc(n)}" ${u?"disabled":""}><span class="on">${face(n,"sm")}${esc(a)} ${b?`<small>${esc(b)}</small>`:""}</span><small>${u?"già in squadra":curv===n?"selezionato":""}</small></button>`}).join("")).join("")}
  ${curv?`<button class="opt rm" data-opt="">Togli da questa posizione</button>`:""}<button class="opt" data-a="close" style="justify-content:center">Annulla</button>`;
  sheet.dataset.slot=k+":"+i;sheet.classList.add("on");sheetin.querySelector(".opt:not([disabled])")?.focus()}
 function closeSheet(){sheet.classList.remove("on")}
@@ -980,10 +1002,10 @@ function vStats(){if(!isOwner){main.innerHTML=`<p class="alert">Questa pagina è
  const bestF=N?`${tf.dif}-${tf.cen}-${tf.att}`:"—";
  const tie=(t)=>t.length>1&&t[0][1]===t[1][1]&&t[0][1]>0;
  const lead=(t)=>t.length?(tie(t)?"Parità":t[0][0]):"—";
- const wn=t=>{if(!t.length||!t[0][1])return`<b>—</b><span>nessun voto</span>`;const w=t.filter(x=>x[1]===t[0][1]);return`<b>${w.map(x=>esc(x[0])).join(" · ")}</b><span>${w.length>1?"pari merito · ":""}${t[0][1]} ${t[0][1]===1?"voto":"voti"} · ${Math.round(t[0][1]/N*100)}%</span>`};
+ const wn=t=>{if(!t.length||!t[0][1])return`<b>—</b><span>nessun voto</span>`;const w=t.filter(x=>x[1]===t[0][1]),cw=w.filter(x=>CARDS[x[0]]).slice(0,3);return`${cw.length?`<div class="wcards">${cw.map(x=>`<img src="cards/${CARDS[x[0]]}.webp" alt="">`).join("")}</div>`:""}<b>${w.map(x=>esc(x[0])).join(" · ")}</b><span>${w.length>1?"pari merito · ":""}${t[0][1]} ${t[0][1]===1?"voto":"voti"} · ${Math.round(t[0][1]/N*100)}%</span>`};
  const winners=`<div class="wins"><div class="win g"><i>Pallone d'Oro</i>${wn(po)}</div>${ROLES.map(k=>`<div class="win"><i>Miglior ${R[k].l.toLowerCase()}</i>${wn(tally(L,v=>v.p[k]))}</div>`).join("")}</div>`;
  const pitch=`<div class="pitch" style="width:min(360px,100%)"><svg viewBox="0 0 68 96" preserveAspectRatio="none" fill="none" stroke="#d9ae52" stroke-opacity=".55" stroke-width=".4"><rect x="3" y="3" width="62" height="90" rx="1"/><line x1="3" y1="48" x2="65" y2="48"/><circle cx="34" cy="48" r="8"/><rect x="18" y="3" width="32" height="13"/><rect x="18" y="80" width="32" height="13"/></svg>
-  ${slotsFor(tf).map(p=>{const e=team[p.k][p.i];return`<div class="slot ${e?"":"empty"}" style="left:${p.x}%;top:${p.y}%"><span class="hx"><i>${e?esc(ini(e[0])):"?"}</i></span><span class="lb">${e?esc(split(e[0])[0])+" · "+e[1]:R[p.k].l}</span></div>`}).join("")}</div>`;
+  ${slotsFor(tf).map(p=>{const e=team[p.k][p.i];return`<div class="slot ${e?"":"empty"}" style="left:${p.x}%;top:${p.y}%"><span class="hx"><i>${e?(CARDS[e[0]]?`<img src="cards/${CARDS[e[0]]}-f.webp" alt="">`:esc(ini(e[0]))):"?"}</i></span><span class="lb">${e?esc(split(e[0])[0])+" · "+e[1]:R[p.k].l}</span></div>`}).join("")}</div>`;
  const msg=statsState==="loading"&&!demo?`<p class="sub">Carico i voti…</p>`:statsState==="slow"&&!demo?`<p class="sub">Il server dei voti non risponde ancora: i dati potrebbero non essere aggiornati.</p>`:statsState==="err"&&!demo?`<p class="sub">Non riesco a leggere i voti.</p>`:"";
  main.innerHTML=`<section class="scr st"><h2 class="gt">${ltr("Statistiche")}</h2><p class="sub">Visibili solo a te · si aggiornano in tempo reale · nessun nome dei votanti viene salvato</p>${msg}
  ${demo?`<p class="demo">Stai guardando dati di esempio inventati, non voti reali.</p>`:""}
