@@ -695,6 +695,19 @@ main{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:8px max(
 .lt.pic.closed .ecp{transform:translate(-50%,85%) scale(.9);opacity:0}
 .lt.pic .ecd,.lt.pic .env{overflow:visible}.lt.pic .ecp{bottom:14%}
 .lt::before{transform:translateZ(-60px)}@keyframes embg{0%,100%{transform:translateZ(-60px)}50%{transform:translateZ(-60px) scale(1.15);opacity:.45}}
+
+/* busta: livelli piatti (niente errori di sovrapposizione 3D su Safari/telefoni) */
+.lt .env{transform-style:flat}
+/* Pallone d'Oro: carta accanto al pallone */
+.gstage{display:flex;justify-content:center;align-items:center;gap:clamp(10px,4vw,22px);margin-top:6px}
+.gstage .ballwrap{transition:width .45s cubic-bezier(.3,.8,.3,1)}
+.gstage .gcard{display:none}
+.gstage.duo .ballwrap{width:min(170px,42vw);margin:0}
+.gstage.duo .gcard{display:block;height:calc(min(170px,42vw)*1.05);width:auto;filter:drop-shadow(0 10px 22px #000b) drop-shadow(0 0 16px #ffd35a55)}
+.gstage .gcard.in{animation:gcin .65s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes gcin{from{opacity:0;transform:translateX(26px) scale(.85) rotate(4deg)}}
+.chip .av{object-position:50% 50%}
+@media(prefers-reduced-motion:reduce){.gstage .gcard.in{animation:none}}
 </style>
 </head>
 <body data-th="intro">
@@ -939,7 +952,7 @@ function setLetter(n){const lt=$("#lt");if(!lt)return;const ip=$("#ltp");if(ip){
 const pickHTML=n=>n?`<small>IL TUO PALLONE D'ORO</small><span class="gt">${ltr(n)}</span>`:"<small>TOCCA UN NOME</small>";
 function vGold(){const sel=S.po;
  main.innerHTML=`<section class="scr"><div class="ghead"><h2 class="gt">${ltr("PALLONE D'ORO")}</h2><div class="yr gt">${ltr("2026",600)}</div><p>Il premio più importante: scegli il miglior giocatore dell'anno.</p></div>
- <div class="ballwrap"><div class="rays"></div>${ballSVG("g")}</div>
+ <div class="gstage ${sel&&CARDS[sel]?"duo":""}" id="gstage"><div class="ballwrap"><div class="rays"></div>${ballSVG("g")}</div><img class="gcard" id="gcard" alt="" ${sel&&CARDS[sel]?`src="cards/${CARDS[sel]}.webp"`:""}></div>
  <div class="pick" id="gpick">${pickHTML(sel)}</div>
  ${ROLES.map(k=>`<div class="grp">${R[k].pl.toUpperCase()}</div><div class="chips">${R[k].ps.map(n=>{const[a,b]=split(n);return`<button class="chip ${sel===n?"sel":""}" style="--c:${ALL.indexOf(n)}" data-gold="${esc(n)}" aria-pressed="${sel===n}">${face(n)}${esc(a)}${b?`<small>${esc(b)}</small>`:""}</button>`}).join("")}</div>`).join("")}</section>`;
  navBar(!!sel)}
@@ -1045,7 +1058,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
  if(t.dataset.pick!==undefined){const k=cur.slice(2);S.p[k]=t.dataset.pick;saveDraft();
   document.querySelectorAll("[data-pick]").forEach(b=>{const on=b===t;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});setLetter(t.dataset.pick);navBar(true,"Chiudi la busta");return}
  if(t.dataset.gold!==undefined){S.po=t.dataset.gold;saveDraft();document.querySelectorAll(".chip").forEach(b=>{const on=b===t;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});
-  $("#gpick").innerHTML=pickHTML(S.po);const b=$("#ballg");b.classList.remove("pop");void b.getBBox();b.classList.add("pop");navBar(true);return}
+  $("#gpick").innerHTML=pickHTML(S.po);{const st=$("#gstage"),gc=$("#gcard"),has=!!CARDS[S.po];if(has)gc.src="cards/"+CARDS[S.po]+".webp";st.classList.toggle("duo",has);gc.classList.remove("in");void gc.offsetWidth;gc.classList.add("in")}const b=$("#ballg");b.classList.remove("pop");void b.getBBox();b.classList.add("pop");navBar(true);return}
  if(t.dataset.form){setForm(t.dataset.form);return vToty()}
  if(t.dataset.slot){const[k,i]=t.dataset.slot.split(":");return openSlot(k,+i)}
  if(t.dataset.opt!==undefined){const[k,i]=sheet.dataset.slot.split(":");S.t[k][+i]=t.dataset.opt||null;lastSlot=t.dataset.opt?k+":"+i:"";saveDraft();closeSheet();vToty();lastSlot="";return}
