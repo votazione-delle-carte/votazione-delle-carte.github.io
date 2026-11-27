@@ -879,19 +879,19 @@ const tf=(x,y,r,rx,ry,s)=>`translate(${x}px,${y}px) rotate(${r}deg) rotateX(${rx
 function thHint(){}
 function closeLetter(){const lt=$("#lt");if(!lt||ltState)return;ltState=1;const from=cur;lt.classList.remove("swap");lt.classList.add("closed");$("#names").classList.add("dim");
  setBar(`<button class="btn ghost" data-a="reopen">Riapri</button>`);
- const env=lt.querySelector(".env");env.tabIndex=0;env.setAttribute("role","button");env.setAttribute("aria-label","Lancia la busta per inviare il voto");env.style.touchAction="none";lastTf=tf(0,0,0,0,0,1);
+ const env=lt.querySelector(".env");env.tabIndex=0;env.setAttribute("role","button");env.setAttribute("aria-label","Lancia la busta per inviare il voto");env.style.touchAction="none";lt.style.touchAction="none";lastTf=tf(0,0,0,0,0,1);
  env.onkeydown=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowUp"){e.preventDefault();launch(0,-1.4)}};
  let id=null,x0=0,y0=0,dx=0,dy=0,pts=[];
- env.onpointerdown=e=>{if(ltState!==1||id!==null)return;id=e.pointerId;try{env.setPointerCapture(id)}catch(_){}x0=e.clientX;y0=e.clientY;dx=dy=0;pts=[{x:e.clientX,y:e.clientY,t:e.timeStamp}];env.style.transition="none";lt.classList.add("drag")};
- env.onpointermove=e=>{if(e.pointerId!==id)return;dx=e.clientX-x0;dy=e.clientY-y0;pts.push({x:e.clientX,y:e.clientY,t:e.timeStamp});if(pts.length>6)pts.shift();
+ lt.onpointerdown=e=>{if(ltState!==1||id!==null)return;id=e.pointerId;try{lt.setPointerCapture(id)}catch(_){}x0=e.clientX;y0=e.clientY;dx=dy=0;pts=[{x:e.clientX,y:e.clientY,t:e.timeStamp}];env.style.transition="none";lt.classList.add("drag")};
+ lt.onpointermove=e=>{if(e.pointerId!==id)return;dx=e.clientX-x0;dy=e.clientY-y0;pts.push({x:e.clientX,y:e.clientY,t:e.timeStamp});if(pts.length>6)pts.shift();
   lastTf=tf(dx*.9,dy*.9,Math.max(-14,Math.min(14,dx*.07)),Math.max(-30,Math.min(30,-dy*.1)),0,1-Math.min(.22,Math.abs(dy)/1000));env.style.transform=lastTf};
  const end=e=>{if(e.pointerId!==id)return;id=null;const a=pts[0],b=pts[pts.length-1],dt=Math.max(16,b.t-a.t),vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt;
   if(ltState===1&&(vy<-.5||dy<-170)){launch(vx,Math.min(vy,-.6));return}
   env.style.transition="transform .5s cubic-bezier(.2,1.5,.4,1)";lastTf=tf(0,0,0,0,0,1);env.style.transform=lastTf;thHint(dy<-20?"Più forte! Lancia verso l'alto ⬆":"Trascina la busta e lasciala andare ⬆");
   setTimeout(()=>{if(ltState===1){env.style.transition="";env.style.transform="";lt.classList.remove("drag")}},520)};
- env.onpointerup=end;env.onpointercancel=end;
+ lt.onpointerup=end;lt.onpointercancel=end;
  ltT=[setTimeout(()=>{if(ltState===1&&cur===from)lt.classList.add("ready")},RM?0:1150),setTimeout(()=>{if(ltState===1&&cur===from&&!bar.querySelector("[data-a=sendtap]"))bar.insertAdjacentHTML("beforeend",`<button class="btn main gold" data-a="sendtap">Invia con un tocco</button>`)},RM?400:9000)]}
-function reopenLetter(){const lt=$("#lt");if(!lt||ltState!==1)return;ltState=0;ltT.forEach(clearTimeout);lt.classList.remove("closed","ready","drag");$("#names").classList.remove("dim");const env=lt.querySelector(".env");env.onpointerdown=env.onpointermove=env.onpointerup=env.onpointercancel=env.onkeydown=null;env.removeAttribute("tabindex");env.removeAttribute("role");env.style.transform="";env.style.transition="";navBar(true,"Chiudi la busta")}
+function reopenLetter(){const lt=$("#lt");if(!lt||ltState!==1)return;ltState=0;ltT.forEach(clearTimeout);lt.classList.remove("closed","ready","drag");$("#names").classList.remove("dim");const env=lt.querySelector(".env");lt.onpointerdown=lt.onpointermove=lt.onpointerup=lt.onpointercancel=env.onkeydown=null;lt.style.touchAction="";env.removeAttribute("tabindex");env.removeAttribute("role");env.style.transform="";env.style.transition="";navBar(true,"Chiudi la busta")}
 function launch(vx,vy){if(ltState!==1)return;ltState=2;ltT.forEach(clearTimeout);const lt=$("#lt"),env=lt.querySelector(".env"),from=cur;lt.classList.add("drag","gone");lt.classList.remove("ready");setBar("");
  vx=Math.max(-.9,Math.min(.9,vx||0));const top=env.getBoundingClientRect().top,ty=-(top+280),tx=vx*innerWidth*.5;env.style.transition="none";
  if(RM){env.style.opacity="0"}else env.animate([{transform:lastTf||tf(0,0,0,0,0,1),opacity:1},{transform:tf(tx*.45,ty*.5,vx*10,25,260,.8),opacity:1,offset:.55},{transform:tf(tx,ty,vx*24,45,560,.3),opacity:0}],{duration:1100,easing:"cubic-bezier(.3,.05,.85,.6)",fill:"forwards"});
