@@ -931,7 +931,7 @@ function vIntro(){
   <div class="act a3"><div class="art" style="background:radial-gradient(60% 40% at 50% 35%,#3550d8aa,transparent),repeating-linear-gradient(115deg,#0000 0 30px,#d9ae5222 30px 31px)"><span class="toty">TOTY</span><i></i><i></i><i></i><i></i></div><b>Atto 3</b><strong>Squadra dell'anno</strong></div>
  </div>
  <div class="notes"><span>Voto anonimo</span><span>Un voto a persona</span></div>${isClosed()?"":`<div class="alert cd" id="cd">${cdText()}</div>`}${note}</section>`;
- const can=auth==="ready"&&!isClosed();
+ const can=auth==="ready"&&!isClosed();if(isClosed()){setBar(`<button class="btn main gold" data-a="stats">Vedi i risultati</button>`);return}
  if(uid&&uname)main.querySelector(".scr").insertAdjacentHTML("beforeend",`<p class="who">Accesso come ${esc(uname)} · <button class="lnk" data-a="signout">Esci</button></p>`);
  setBar(can?`<button class="btn main gold" data-a="start">${S.p.por||S.po?"Riprendi a votare":"Inizia a votare"}</button>`:auth==="signin"&&!isClosed()?`<button class="btn main gold" data-a="signin">Accedi con Google</button>`:"")}
 function inApp(){return /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Telegram/i.test(navigator.userAgent)}
@@ -1019,7 +1019,8 @@ function demoVotes(){const r=rng(42),pk=a=>a[Math.floor(r()*r()*a.length)],out=[
 function tally(list,get){const m=new Map();for(const v of list){const x=get(v);(Array.isArray(x)?x:[x]).forEach(y=>{if(y)m.set(y,(m.get(y)||0)+1)})}return[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
 function rows(t,base,all){const max=t.length?t[0][1]:1;const shown=all?all.map(n=>[n,(t.find(x=>x[0]===n)||[n,0])[1]]).sort((a,b)=>b[1]-a[1]):t;
  return shown.map(([n,c],i)=>`<div class="row ${i===0&&c>0?"lead":""}"><span class="n" title="${esc(n)}">${esc(n)}</span><span class="t"><i style="width:0" data-w="${max?c/max*100:0}"></i></span><span class="v">${c} · ${base?Math.round(c/base*100):0}%</span></div>`).join("")||`<p class="empty">Nessun voto ancora.</p>`}
-function vStats(){if(!isOwner){main.innerHTML=`<p class="alert">Questa pagina è riservata all'organizzatore.</p>`;return setBar("")}
+function vStats(){if(!isOwner&&!isClosed()){main.innerHTML=`<section class="scr"><p class="alert">I risultati saranno visibili qui per tutti alla chiusura delle votazioni (30/11 alle 15:00).</p><div class="alert cd" id="cd">${cdText()}</div></section>`;return setBar(`<button class="btn ghost" data-a="home">Torna all'inizio</button>`)}
+ if(!isOwner)demo=false;
  if(!statsSub&&window.FB){const tm=setTimeout(()=>{if(statsState==="loading"){statsState="slow";cur==="stats"&&vStats()}},10000);
   statsSub=FB.watchVotes(list=>{clearTimeout(tm);statsState="ok";votes=list.map(d=>clean(d)).filter(Boolean);cur==="stats"&&vStats()},e=>{clearTimeout(tm);statsState="err";cur==="stats"&&vStats()})}
  const L=demo?demoVotes():votes,N=L.length;
@@ -1045,7 +1046,7 @@ function vStats(){if(!isOwner){main.innerHTML=`<p class="alert">Questa pagina è
  const pitch=`<div class="pitch" style="width:min(360px,100%)"><svg viewBox="0 0 68 96" preserveAspectRatio="none" fill="none" stroke="#d9ae52" stroke-opacity=".55" stroke-width=".4"><rect x="3" y="3" width="62" height="90" rx="1"/><line x1="3" y1="48" x2="65" y2="48"/><circle cx="34" cy="48" r="8"/><rect x="18" y="3" width="32" height="13"/><rect x="18" y="80" width="32" height="13"/></svg>
   ${slotsFor(tf).map(p=>{const e=team[p.k][p.i];return`<div class="slot ${e?"":"empty"}" style="left:${p.x}%;top:${p.y}%"><span class="hx"><i>${e?(CARDS[e[0]]?`<img src="cards/${CARDS[e[0]]}-f.webp" alt="">`:esc(ini(e[0]))):"?"}</i></span><span class="lb">${e?esc(split(e[0])[0])+" · "+e[1]:R[p.k].l}</span></div>`}).join("")}</div>`;
  const msg=statsState==="loading"&&!demo?`<p class="sub">Carico i voti…</p>`:statsState==="slow"&&!demo?`<p class="sub">Il server dei voti non risponde ancora: i dati potrebbero non essere aggiornati.</p>`:statsState==="err"&&!demo?`<p class="sub">Non riesco a leggere i voti.</p>`:"";
- main.innerHTML=`<section class="scr st"><h2 class="gt">${ltr("Statistiche")}</h2><p class="sub">Visibili solo a te · si aggiornano in tempo reale · nessun nome dei votanti viene salvato</p>${msg}
+ main.innerHTML=`<section class="scr st"><h2 class="gt">${ltr("Statistiche")}</h2><p class="sub">${isOwner&&!isClosed()?"Visibili solo a te · si aggiornano in tempo reale":"Risultati finali delle votazioni"} · nessun nome dei votanti viene salvato</p>${msg}
  ${demo?`<p class="demo">Stai guardando dati di esempio inventati, non voti reali.</p>`:""}
  <div class="kpis"><div class="kpi"><b data-n="${N}">${N}</b><span>${N===1?"persona ha votato":"persone hanno votato"}</span></div><div class="kpi"><b>${esc(lead(po))}</b><span>in testa al Pallone d'Oro${po.length?` · ${po[0][1]} voti`:""}</span></div><div class="kpi"><b>${N?bestF:"—"}</b><span>modulo della squadra finale</span></div></div>
  <h3 class="wh">I vincitori</h3>${N?winners:`<p class="empty">Nessun voto ancora.</p>`}
@@ -1055,7 +1056,7 @@ function vStats(){if(!isOwner){main.innerHTML=`<p class="alert">Questa pagina è
   <div class="sc l"><h3>Squadra dell'anno · ${bestF}</h3>${N?pitch:`<p class="empty">Nessun voto ancora.</p>`}<p class="empty" style="margin-top:10px">Portiere più votato e i 6 giocatori di movimento più votati (almeno uno per reparto): il modulo viene da sé. Il numero è quante volte è stato messo in squadra.</p>${edge.length?`<p class="empty" style="color:#ffd48a">Pari merito per l'ultimo posto: ${edge.map(esc).join(", ")}.</p>`:""}</div>
   <div class="sc l"><h3>Moduli scelti dai votanti</h3>${rows(fo,N,FK)}${ROLES.map(k=>`<h3 style="margin-top:16px">${R[k].pl} nella Top 7</h3>${rows(tally(L,v=>v.t[k]),N)}`).join("")}</div>
  </div>
- <div class="tools"><button class="btn gold" data-a="copy">Copia i risultati</button><button class="btn ghost" data-a="demo">${demo?"Torna ai voti reali":"Anteprima con dati di esempio"}</button><button class="btn ghost" data-a="home">Torna al modulo</button></div><p class="sub" id="copied"></p></section>`;
+ <div class="tools"><button class="btn gold" data-a="copy">Copia i risultati</button>${isOwner?`<button class="btn ghost" data-a="demo">${demo?"Torna ai voti reali":"Anteprima con dati di esempio"}</button>`:""}<button class="btn ghost" data-a="home">Torna al modulo</button></div><p class="sub" id="copied"></p></section>`;
  setBar("");requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll(".t i[data-w]").forEach(i=>i.style.width=i.dataset.w+"%");const nb=document.querySelector("[data-n]");if(nb&&!RM){const to=+nb.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);nb.textContent=Math.round(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)})(t0)}}));statsText=()=>{const w=t=>{if(!t.length)return"—";const top=t.filter(e=>e[1]===t[0][1]);return top.map(e=>e[0]).join(" / ")+` (${t[0][1]}`+(top.length>1?", pari merito)":")")};return`🏆 AWARDS 2026 · ${N} votanti\n`+ROLES.map(k=>`Miglior ${R[k].l.toLowerCase()}: ${w(tally(L,v=>v.p[k]))}`).join("\n")+`\nPallone d'Oro: ${w(po)}\nSquadra dell'anno (${bestF}): `+ROLES.map(k=>team[k].map(e=>e[0]).join(", ")).filter(Boolean).join(" · ")}}
 let statsText=()=>"";
 
@@ -1096,7 +1097,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
   x+=(tx-x)*.045;y+=(ty-y)*.045;sp.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;requestAnimationFrame(f)})(0)}
 syncTime();setInterval(syncTime,300000);
 setInterval(()=>{const e=document.getElementById("cd");if(e)e.textContent=cdText();
- if(isClosed()&&cur!=="stats"&&cur!=="done"){if(cur==="intro")render();else go("intro")}},1000);
+ if(isClosed()&&cur!=="stats"&&cur!=="done"){if(cur==="intro")render();else go("intro")}
+ const c=isClosed();if(cur==="stats"&&c!==window.__wasClosed)vStats();window.__wasClosed=c},1000);
 /* easter egg: un tocco sul segno quasi invisibile in fondo al riepilogo */
 {let n=0,t0=0;
  const show=()=>{if(document.querySelector(".eggv"))return;const v=document.createElement("div");v.className="eggv";v.setAttribute("role","dialog");v.setAttribute("aria-label","Premio speciale");
@@ -1109,10 +1111,11 @@ setInterval(()=>{const e=document.getElementById("cd");if(e)e.textContent=cdText
 function fitChips(){document.querySelectorAll(".chips .chip").forEach(c=>{c.style.fontSize="";const tn=[...c.childNodes].find(n=>n.nodeType===3);if(!tn)return;const cs=getComputedStyle(c),k=c.offsetWidth?c.getBoundingClientRect().width/c.offsetWidth:1,av=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),r=document.createRange();r.selectNodeContents(tn);let fs=parseFloat(cs.fontSize),g=0;while(r.getBoundingClientRect().width/k>av&&fs>7&&g++<40){fs-=.5;c.style.fontSize=fs+"px"}})}
 new MutationObserver(()=>requestAnimationFrame(fitChips)).observe(main,{childList:true,subtree:true});addEventListener("resize",fitChips);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitChips);
 /* ---------- avvio ---------- */
-let st0="intro";try{const v=localStorage.getItem("aw26step");if(v&&FLOW.includes(v))st0=v}catch(e){}
+let st0="intro";if(location.hash==="#risultati")st0="stats";else try{const v=localStorage.getItem("aw26step");if(v&&FLOW.includes(v))st0=v}catch(e){}
 go(st0);
-function fbInit(){FB.onUser(async u=>{statsSub&&statsSub();statsSub=null;
-  if(!u){uid=null;uname="";isOwner=false;auth="signin";if(cur!=="intro")go("intro");else render();return}
+addEventListener("hashchange",()=>{if(location.hash==="#risultati")go("stats")});
+function fbInit(){if(cur==="stats")vStats();FB.onUser(async u=>{statsSub&&statsSub();statsSub=null;
+  if(!u){uid=null;uname="";isOwner=false;auth="signin";if(cur==="stats")vStats();else if(cur!=="intro")go("intro");else render();return}
   uid=u.uid;uname=u.displayName||u.email||"";isOwner=false;try{isOwner=!!u.emailVerified&&(await sha((u.email||"").toLowerCase()))===OWNER_H}catch(e){}auth="loading";loginErr="";render();
   try{auth=(await FB.hasVoted(uid))?"voted":"ready"}catch(e){auth="timeout"}render()})}
 if(window.FB)fbInit();else addEventListener("fbready",fbInit,{once:true});
